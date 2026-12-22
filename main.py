@@ -2,6 +2,11 @@ import argparse
 import json
 from llm_sdk.llm_sdk import Small_LLM_Model
 from step_machine import *
+import numpy as np
+
+def softmax(x):
+    exp_x = np.exp(x - np.max(x))  # Stabilizing to prevent overflow
+    return exp_x / np.sum(exp_x)
 
 def state_machine():
     #creation de state machine avec le json functions_definition.json
@@ -35,8 +40,9 @@ if __name__ == '__main__':
     for p in prompts:
         input_text = p
         encode_text = model.encode(input_text).tolist()[0]
-        print(encode_text)
+        #print(encode_text)
         print(len(model.get_logits_from_input_ids(encode_text)))
+        print(model.get_path_to_tokenizer_file())
         '''inputs = model._tokenizer(input_text, return_tensors="pt")
         get_logits_from_input_ids(inputs.tokens)
         print(inputs)

@@ -22,6 +22,16 @@ def parse_json_prompts(file_src):
     j = f.read()
     return json.loads(j)
 
+
+
+def get_vocjson_to_list(file_src):
+    with open(file_src, mode='r') as f:
+        json_data = json.load(f)
+        list_data = []
+        for j_dict in json_data:
+            list_data.append(j_dict)
+    return list_data
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(
                     prog='LLM_42',
@@ -42,7 +52,12 @@ if __name__ == '__main__':
         encode_text = model.encode(input_text).tolist()[0]
         #print(encode_text)
         print(len(model.get_logits_from_input_ids(encode_text)))
-        print(model.get_path_to_tokenizer_file())
+        soft = softmax(model.get_logits_from_input_ids(encode_text)).tolist()
+        soft_index = soft.index(max(soft))
+        voc_json = get_vocjson_to_list(model.get_path_to_vocab_file())
+        print(voc_json[soft_index])
+        #print(model.get_path_to_tokenizer_file())
+        
         '''inputs = model._tokenizer(input_text, return_tensors="pt")
         get_logits_from_input_ids(inputs.tokens)
         print(inputs)
